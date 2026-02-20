@@ -1,49 +1,83 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Card, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useAgentStore } from '@/store/useAgentStore';
+import { Terminal, Cpu } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 export function HuntingLogs() {
   const { logs } = useAgentStore();
-  // Auto-scroll logic could go here, but ScrollArea handles basic overflow well.
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  // Auto-scroll to bottom on new logs
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [logs]);
 
   return (
-    <Card className="h-full border-t border-l-0 border-r-0 border-b-0 rounded-none bg-black text-green-400 font-mono text-xs flex flex-col">
-      <CardHeader className="py-2 px-4 border-b border-white/10 flex flex-row items-center justify-between shrink-0">
-        <div className="flex items-center gap-2">
-            <CardTitle className="text-sm uppercase tracking-widest text-white/70">System Logs</CardTitle>
-            <span className="animate-pulse w-2 h-2 rounded-full bg-green-500"></span>
+    <div className="h-full flex flex-col bg-zinc-950 font-mono text-xs border-t border-zinc-800">
+      {/* Header */}
+      <div className="flex items-center justify-between px-4 py-2 border-b border-zinc-800 bg-zinc-900/50 backdrop-blur shrink-0">
+        <div className="flex items-center gap-2 text-zinc-400">
+            <Terminal className="w-3.5 h-3.5" />
+            <span className="text-xs font-semibold uppercase tracking-wider">System Terminal</span>
         </div>
-        <Badge variant="outline" className="text-green-400 border-green-400/30 bg-green-400/10">LIVE STREAM</Badge>
-      </CardHeader>
-      <ScrollArea className="flex-1 w-full p-4">
-        <div className="flex flex-col gap-1.5 pb-4">
-          {logs.map((log) => (
-            <div key={log.id} className="flex gap-3 group hover:bg-white/5 p-0.5 rounded transition-colors">
-              <span className="text-white/30 shrink-0 min-w-[80px]">
-                {new Date(log.timestamp).toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' })}
-              </span>
-              <span className={
-                log.category === 'system' ? 'text-blue-400/80 font-bold w-[70px] shrink-0' :
-                log.category === 'hunt' ? 'text-yellow-400/80 font-bold w-[70px] shrink-0' :
-                log.category === 'outreach' ? 'text-purple-400/80 font-bold w-[70px] shrink-0' :
-                'text-green-400/80 font-bold w-[70px] shrink-0'
-              }>
-                [{log.category.toUpperCase()}]
-              </span>
-              <span className="text-white/90 break-all">{log.message}</span>
-            </div>
-          ))}
+        <div className="flex items-center gap-3">
+             <div className="flex items-center gap-1.5">
+                <Cpu className="w-3 h-3 text-emerald-500" />
+                <span className="text-zinc-500 text-[10px]">CPU: NORMAL</span>
+             </div>
+             <Badge variant="outline" className="text-emerald-400 border-emerald-500/20 bg-emerald-500/5 h-5 px-2 text-[10px] gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                LIVE
+             </Badge>
+        </div>
+      </div>
+
+      {/* Logs Area */}
+      <ScrollArea className="flex-1 w-full bg-black/40">
+        <div className="flex flex-col p-4 space-y-1">
           {logs.length === 0 && (
-            <div className="text-white/30 italic px-2 py-4 text-center">
+            <div className="text-zinc-600 italic px-2 py-4 text-center">
               -- System Online. Waiting for command. --
             </div>
           )}
+          {logs.map((log) => (
+            <div key={log.id} className="flex gap-3 group hover:bg-white/5 px-2 py-0.5 rounded-sm transition-colors items-start">
+              <span className="text-zinc-600 shrink-0 min-w-[65px] select-none">
+                {new Date(log.timestamp).toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+              </span>
+              
+              <div className="flex items-center gap-2 shrink-0 w-[80px]">
+                  <span className={cn(
+                    "text-[10px] font-bold px-1 rounded uppercase w-fit",
+                    log.category === 'system' && "bg-zinc-800 text-zinc-300",
+                    log.category === 'hunt' && "bg-sky-500/10 text-sky-400",
+                    log.category === 'outreach' && "bg-purple-500/10 text-purple-400",
+                    log.category === 'sale' && "bg-emerald-500/10 text-emerald-400",
+                  )}>
+                    {log.category}
+                  </span>
+              </div>
+
+              <span className={cn(
+                  "break-all",
+                  log.category === 'system' && "text-zinc-400",
+                  log.category === 'hunt' && "text-zinc-300",
+                  log.category === 'outreach' && "text-zinc-300",
+                  "text-zinc-300"
+              )}>
+                {log.message}
+              </span>
+            </div>
+          ))}
+          <div ref={scrollRef} />
         </div>
       </ScrollArea>
-    </Card>
+    </div>
   );
 }

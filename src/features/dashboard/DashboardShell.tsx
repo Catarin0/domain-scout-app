@@ -3,10 +3,12 @@
 import React, { useEffect } from 'react';
 import { useAgentStore } from '@/store/useAgentStore';
 import { HuntingLogs } from './HuntingLogs';
+import { TrendCard } from './TrendCard';
+import { LeadTable } from './LeadTable';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Globe, Target, Mail, Activity, Play, Square, Pause } from 'lucide-react';
 
 export function DashboardShell() {
   const { status, timeRemaining, startAgent, stopAgent, tick, stats } = useAgentStore();
@@ -25,118 +27,129 @@ export function DashboardShell() {
     return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
   };
 
-  const statusColor = {
-    idle: 'bg-neutral-600',
-    working: 'bg-green-600 animate-pulse',
-    cooling: 'bg-blue-500 animate-pulse',
-    paused: 'bg-yellow-500'
+  const statusVariant = {
+    idle: 'secondary',
+    working: 'default', // Sky blue
+    cooling: 'outline',
+    paused: 'secondary'
+  } as const;
+
+  const statusLabel = {
+    idle: 'System Idle',
+    working: 'Hunting Active',
+    cooling: 'Cooling Down',
+    paused: 'System Paused'
   };
 
   return (
-    <div className="flex flex-col h-screen bg-neutral-950 text-neutral-100 overflow-hidden font-sans">
+    <div className="flex flex-col h-screen bg-background text-foreground overflow-hidden font-sans selection:bg-sky-500/30">
       {/* Header */}
-      <header className="flex items-center justify-between px-6 py-3 border-b border-white/10 bg-black/40 backdrop-blur-md sticky top-0 z-50">
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2">
-            <div className="w-3 h-3 bg-green-500 rounded-full shadow-[0_0_10px_#22c55e]"></div>
-            <h1 className="text-lg font-bold tracking-tight text-white uppercase">Domain Scout <span className="text-green-500 text-xs align-top font-mono">v1.0</span></h1>
+      <header className="flex items-center justify-between px-6 py-4 border-b border-border bg-card/80 backdrop-blur-md sticky top-0 z-50">
+        <div className="flex items-center gap-6">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-lg bg-sky-500/10 flex items-center justify-center border border-sky-500/20">
+               <Activity className="w-5 h-5 text-sky-500" />
+            </div>
+            <div>
+                <h1 className="text-lg font-bold tracking-tight text-foreground">DOMAIN SCOUT</h1>
+                <div className="flex items-center gap-2">
+                    <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">Auto-Hunter v1.0</span>
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                </div>
+            </div>
           </div>
           
-          <div className="h-6 w-px bg-white/10 mx-2"></div>
+          <div className="h-8 w-px bg-border mx-2 hidden md:block"></div>
           
-          <Badge variant="outline" className={`${statusColor[status]} text-white border-none transition-all duration-500 uppercase tracking-wider text-xs px-3 py-1`}>
-            {status}
-          </Badge>
-          
-          <span className="font-mono text-xl font-bold ml-2 tabular-nums tracking-widest text-white/90">
-            {formatTime(timeRemaining)}
-          </span>
+          <div className="hidden md:flex items-center gap-4">
+              <Badge variant={statusVariant[status]} className="px-3 py-1 transition-all duration-300">
+                {statusLabel[status]}
+              </Badge>
+              
+              <div className="flex flex-col">
+                <span className="text-[10px] text-muted-foreground uppercase tracking-widest font-semibold">Time Remaining</span>
+                <span className="font-mono text-lg font-bold tabular-nums leading-none">
+                    {formatTime(timeRemaining)}
+                </span>
+              </div>
+          </div>
         </div>
         
         <div className="flex gap-3">
           {status === 'idle' || status === 'paused' ? (
-            <Button onClick={startAgent} className="bg-green-600 hover:bg-green-700 text-white font-semibold transition-transform active:scale-95">
-              Start Hunting
+            <Button onClick={startAgent} className="bg-sky-500 hover:bg-sky-600 text-white font-semibold shadow-lg shadow-sky-500/20 transition-all active:scale-95">
+              <Play className="w-4 h-4 mr-2 fill-current" />
+              Start Operation
             </Button>
           ) : (
-            <Button onClick={stopAgent} variant="destructive" className="transition-transform active:scale-95">
-              Stop Agent
+            <Button onClick={stopAgent} variant="destructive" className="transition-all active:scale-95 shadow-lg shadow-rose-500/20">
+              <Square className="w-4 h-4 mr-2 fill-current" />
+              Stop Operation
             </Button>
           )}
         </div>
       </header>
 
       {/* Main Content Area */}
-      <main className="flex-1 overflow-hidden flex flex-col relative">
-        <div className="flex-1 overflow-y-auto p-6 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent">
-          <Tabs defaultValue="dashboard" className="w-full max-w-7xl mx-auto">
-            <TabsList className="bg-black/20 border border-white/10 p-1 mb-8">
-              <TabsTrigger value="dashboard" className="data-[state=active]:bg-white/10 data-[state=active]:text-white text-white/50">Dashboard</TabsTrigger>
-              <TabsTrigger value="inventory" className="data-[state=active]:bg-white/10 data-[state=active]:text-white text-white/50">Inventory</TabsTrigger>
-              <TabsTrigger value="outreach" className="data-[state=active]:bg-white/10 data-[state=active]:text-white text-white/50">Outreach</TabsTrigger>
-              <TabsTrigger value="agents" className="data-[state=active]:bg-white/10 data-[state=active]:text-white text-white/50">Agents</TabsTrigger>
+      <main className="flex-1 overflow-hidden flex flex-col relative bg-zinc-950/50">
+        <div className="flex-1 overflow-y-auto p-6 scrollbar-thin scrollbar-thumb-zinc-800 scrollbar-track-transparent">
+          <Tabs defaultValue="dashboard" className="w-full max-w-7xl mx-auto space-y-8">
+            <TabsList className="bg-zinc-900/80 border border-zinc-800 p-1">
+              <TabsTrigger value="dashboard" className="data-[state=active]:bg-sky-500 data-[state=active]:text-white text-zinc-400">Dashboard</TabsTrigger>
+              <TabsTrigger value="inventory" className="data-[state=active]:bg-sky-500 data-[state=active]:text-white text-zinc-400">Inventory</TabsTrigger>
+              <TabsTrigger value="outreach" className="data-[state=active]:bg-sky-500 data-[state=active]:text-white text-zinc-400">Outreach</TabsTrigger>
+              <TabsTrigger value="config" className="data-[state=active]:bg-sky-500 data-[state=active]:text-white text-zinc-400">Configuration</TabsTrigger>
             </TabsList>
             
-            <TabsContent value="dashboard" className="space-y-6 animate-in fade-in-50 slide-in-from-bottom-2 duration-500">
+            <TabsContent value="dashboard" className="space-y-6 animate-in fade-in-50 slide-in-from-bottom-2 duration-500 outline-none">
               {/* Stats Row */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <Card className="bg-black/20 border-white/10 hover:bg-white/5 transition-colors">
-                  <CardHeader className="pb-2">
-                    <CardTitle className="text-xs font-medium uppercase tracking-wider text-white/40">Domains Scanned</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-3xl font-bold text-white tabular-nums">{stats.domainsScanned}</div>
-                    <p className="text-xs text-neutral-500 mt-1">Total accumulated</p>
-                  </CardContent>
-                </Card>
-                <Card className="bg-black/20 border-white/10 hover:bg-white/5 transition-colors">
-                  <CardHeader className="pb-2">
-                    <CardTitle className="text-xs font-medium uppercase tracking-wider text-white/40">Leads Found</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-3xl font-bold text-green-400 tabular-nums">{stats.leadsFound}</div>
-                    <p className="text-xs text-neutral-500 mt-1">Ready for outreach</p>
-                  </CardContent>
-                </Card>
-                <Card className="bg-black/20 border-white/10 hover:bg-white/5 transition-colors">
-                  <CardHeader className="pb-2">
-                    <CardTitle className="text-xs font-medium uppercase tracking-wider text-white/40">Emails Sent</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-3xl font-bold text-blue-400 tabular-nums">{stats.emailsSent}</div>
-                    <p className="text-xs text-neutral-500 mt-1">Campaign activity</p>
-                  </CardContent>
-                </Card>
+                <TrendCard 
+                    title="Domains Scanned" 
+                    value={stats.domainsScanned} 
+                    icon={Globe}
+                    trend="up"
+                    trendValue="+12%"
+                    description="vs. last session"
+                />
+                <TrendCard 
+                    title="High-Value Leads" 
+                    value={stats.leadsFound} 
+                    icon={Target}
+                    trend="neutral"
+                    trendValue="0%"
+                    description="Waiting for analysis"
+                />
+                <TrendCard 
+                    title="Outreach Sent" 
+                    value={stats.emailsSent} 
+                    icon={Mail}
+                    description="Campaign paused"
+                />
               </div>
               
-              {/* Main Visualization Area */}
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-[400px]">
-                 <Card className="col-span-2 bg-black/20 border-white/10 flex flex-col items-center justify-center text-white/20 hover:border-white/20 transition-colors">
-                    <div className="w-16 h-16 rounded-full border-2 border-dashed border-current mb-4 animate-spin-slow"></div>
-                    <p>Live Map Visualization (Coming Soon)</p>
-                 </Card>
-                 <Card className="bg-black/20 border-white/10 flex flex-col items-center justify-center text-white/20 hover:border-white/20 transition-colors">
-                    <p>Recent Activity Feed</p>
-                 </Card>
+              {/* Ranking Table */}
+              <div className="w-full">
+                 <LeadTable />
               </div>
             </TabsContent>
 
-            <TabsContent value="inventory" className="text-white/50 p-10 text-center border border-dashed border-white/10 rounded-lg">
+            <TabsContent value="inventory" className="text-zinc-500 p-20 text-center border border-dashed border-zinc-800 rounded-xl bg-zinc-900/20">
               Inventory Module Not Loaded
             </TabsContent>
             
-            <TabsContent value="outreach" className="text-white/50 p-10 text-center border border-dashed border-white/10 rounded-lg">
+            <TabsContent value="outreach" className="text-zinc-500 p-20 text-center border border-dashed border-zinc-800 rounded-xl bg-zinc-900/20">
               Outreach Module Not Loaded
             </TabsContent>
 
-            <TabsContent value="agents" className="text-white/50 p-10 text-center border border-dashed border-white/10 rounded-lg">
-              Agents Module Not Loaded
+            <TabsContent value="config" className="text-zinc-500 p-20 text-center border border-dashed border-zinc-800 rounded-xl bg-zinc-900/20">
+              Configuration Module Not Loaded
             </TabsContent>
           </Tabs>
         </div>
 
         {/* Logs Panel - Fixed Bottom */}
-        <div className="h-[250px] shrink-0 border-t border-white/10 shadow-2xl z-40">
+        <div className="h-[200px] shrink-0 border-t border-zinc-800 bg-zinc-900 z-40 shadow-[0_-10px_40px_-15px_rgba(0,0,0,0.5)]">
           <HuntingLogs />
         </div>
       </main>

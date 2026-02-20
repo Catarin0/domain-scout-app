@@ -9,10 +9,20 @@ export interface Log {
   category: 'system' | 'hunt' | 'outreach' | 'sale';
 }
 
+export interface Lead {
+  id: string;
+  domain: string;
+  opportunityScore: number;
+  trendCategory: string;
+  estimatedValue: number;
+  status: 'new' | 'analyzed' | 'purchased';
+}
+
 interface AgentStore {
   status: AgentStatus;
   timeRemaining: number; // Seconds remaining in current phase
   logs: Log[];
+  leads: Lead[];
   stats: {
     domainsScanned: number;
     leadsFound: number;
@@ -35,6 +45,7 @@ export const useAgentStore = create<AgentStore>((set, get) => ({
   status: 'idle',
   timeRemaining: WORK_DURATION,
   logs: [],
+  leads: [],
   stats: {
     domainsScanned: 0,
     leadsFound: 0,
@@ -130,6 +141,23 @@ export const useAgentStore = create<AgentStore>((set, get) => ({
 
         // Log domain variations
         const variations = data.data.domainVariations.slice(0, 5); // Show top 5 in log
+        
+        const trendCategories = ['Agentic AI', 'H2S Health', 'Bio-Composites', 'Neuro-Design', 'Quantum-Resistant'];
+
+        // Add to leads store
+        const newLeads: Lead[] = variations.map((domain: string) => ({
+          id: Math.random().toString(36).substring(7),
+          domain: `${domain}.com`,
+          opportunityScore: Math.floor(Math.random() * 40) + 60, // Mock 60-99
+          trendCategory: trendCategories[Math.floor(Math.random() * trendCategories.length)],
+          estimatedValue: Math.floor(Math.random() * 5000) + 500, // Mock $500-$5500
+          status: 'new'
+        }));
+
+        set((state) => ({
+          leads: [...newLeads, ...state.leads].slice(0, 50) // Keep last 50
+        }));
+
         variations.forEach((domain: string) => {
           addLog(`Domain candidate found: ${domain}.com`, 'hunt');
           incrementStats('domainsScanned');
